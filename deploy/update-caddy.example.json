@@ -1,0 +1,20 @@
+{
+  "image": "ghcr.io/besendorf/caddy-njalla-ratelimit:latest",
+  "source": "https://github.com/besendorf/caddy-njalla-ratelimit",
+  "container": "caddy",
+  "state_dir": "/home/user/edge-security/updater-state",
+  "protected_containers": ["user-app-1"],
+  "expected_unavailable_hosts": ["cloud.besen.cloud"],
+  "health_hosts": [
+    "bitwarden.besen.cloud",
+    "jellyfin.besen.cloud",
+    "etebase.besen.cloud",
+    "tandoor.besen.cloud",
+    "ihatemoney.besen.cloud",
+    "homeassistant.besen.cloud",
+    "kanidm.besen.cloud",
+    "requests.besen.cloud",
+    "firefly.besen.cloud",
+    "cloud.besen.cloud"
+  ]
+}

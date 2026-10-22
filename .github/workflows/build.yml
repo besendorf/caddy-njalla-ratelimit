@@ -3,6 +3,7 @@ name: Build Caddy
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * *'
@@ -24,17 +25,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check updater safety and rollback
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build candidate with current upstream dependencies
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          pull: true
+          no-cache: true
+          load: true
+          tags: caddy-build:check
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Check required modules
+        run: sh tests/check-image.sh caddy-build:check
+
       - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          pull: true
-          push: true
-          tags: ghcr.io/${{ github.repository_owner }}/caddy-njalla-ratelimit:latest
+      - name: Publish checked image
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/caddy-njalla-ratelimit
+        run: |
+          docker tag caddy-build:check "$IMAGE:latest"
+          docker tag caddy-build:check "$IMAGE:sha-${GITHUB_SHA}"
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:sha-${GITHUB_SHA}"

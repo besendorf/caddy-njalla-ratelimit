@@ -2,7 +2,8 @@ FROM caddy:2-builder AS builder
 RUN xcaddy build \
     --with github.com/caddy-dns/njalla \
     --with github.com/mholt/caddy-ratelimit \
-    --with github.com/caddy-dns/regfish
+    --with github.com/caddy-dns/regfish \
+    --with github.com/hslatman/caddy-crowdsec-bouncer/http
 
 FROM caddy:2
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
