@@ -20,7 +20,8 @@ MODULES = {
 
 
 def run(args, timeout=180):
-    result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    result = subprocess.run(args, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, timeout=timeout)
     if result.returncode:
         raise RuntimeError(f"Command failed ({args[0]} {args[1]}): {result.stdout[-1500:]}")
